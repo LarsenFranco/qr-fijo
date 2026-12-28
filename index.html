@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f8f9fd" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="Creá y verificá códigos QR estáticos para Google Drive y cualquier enlace web. Descargalos en PNG o SVG, sin enviar tu enlace a un servidor."
+    />
+    <link rel="icon" href="./src/logo.svg?inline" />
+    <title>QR Fijo · Generador de códigos QR estáticos</title>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <header>
+      <div class="nav">
+        <div class="brand"><img src="./src/logo.svg" alt="" width="32" height="32" />QR Fijo</div>
+        <nav>
+          <button id="help"><i data-lucide="circle-help"></i>Cómo funciona</button>
+          <a
+            href="https://github.com/LarsenFranco/qr-fijo"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Repositorio en GitHub"
+          >
+            <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path
+                d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.66 7.66 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.88 3.75-3.66 3.95.29.25.54.74.54 1.49v2.22c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"
+              />
+            </svg>
+            <span>GitHub</span><i data-lucide="arrow-up-right"></i>
+          </a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <div class="intro">
+        <h1>
+          Generador de códigos
+          <span
+            >QR<svg viewBox="0 0 32 32" aria-hidden="true">
+              <path
+                d="M4 13 8 2m5 17L25 8m-5 20 10-2"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="4"
+                stroke-linecap="round"
+              /></svg
+          ></span>
+        </h1>
+        <p>Convertí cualquier enlace en un QR estático listo para imprimir.</p>
+      </div>
+      <section class="workspace" aria-label="Generador de QR">
+        <div class="controls">
+          <div>
+            <label for="url">Enlace de destino</label>
+            <div class="entry">
+              <i data-lucide="link-2"></i>
+              <input
+                id="url"
+                type="url"
+                placeholder="https://drive.google.com/..."
+                spellcheck="false"
+                autocomplete="off"
+                autocapitalize="off"
+                aria-describedby="hint"
+              />
+              <button id="paste"><i data-lucide="clipboard"></i>Pegar</button>
+              <button id="clear" aria-label="Borrar enlace" hidden><i data-lucide="x"></i></button>
+            </div>
+            <div id="hint" aria-live="polite">Compatible con Google Drive y cualquier URL web.</div>
+          </div>
+          <div>
+            <div class="label" id="palette">Color del código</div>
+            <div class="colors" role="group" aria-labelledby="palette">
+              <div id="swatches"></div>
+              <label class="picker"
+                ><i data-lucide="pipette"></i><span id="hex">#000000</span>
+                <input id="custom" type="color" aria-label="Color personalizado" />
+              </label>
+            </div>
+            <div id="color-error" role="alert" hidden>
+              Elegí un color más oscuro para mejorar el contraste.
+            </div>
+          </div>
+          <details>
+            <summary>
+              <i data-lucide="sliders-horizontal"></i>Ajustes avanzados<i
+                data-lucide="chevron-down"
+              ></i>
+            </summary>
+            <label
+              >Corrección de errores
+              <select id="ecc">
+                <option value="H">H · Alta (30 %)</option>
+                <option value="Q">Q · 25 %</option>
+                <option value="M">M · 15 %</option>
+                <option value="L">L · Baja (7 %)</option>
+              </select>
+            </label>
+            <label
+              >Margen blanco
+              <select id="margin">
+                <option value="4">4 módulos</option>
+                <option value="6">6 módulos</option>
+                <option value="8">8 módulos</option>
+              </select>
+            </label>
+            <label
+              >Resolución PNG
+              <select id="size">
+                <option>1024</option>
+                <option selected>2048</option>
+                <option>4096</option>
+              </select>
+            </label>
+          </details>
+          <div class="actions">
+            <button id="png"><i data-lucide="download"></i>Descargar PNG</button>
+            <button id="svg"><i data-lucide="download"></i>Descargar SVG</button>
+          </div>
+        </div>
+        <div class="preview">
+          <div id="frame">
+            <b></b><b></b><b></b><b></b>
+            <div id="paper">
+              <div id="code"></div>
+              <span id="empty" hidden><i data-lucide="qr-code"></i>Revisá los datos</span>
+            </div>
+          </div>
+          <div class="status" role="status">
+            <i data-lucide="eye"></i><span id="status">Vista previa de ejemplo</span>
+          </div>
+        </div>
+      </section>
+      <section class="features" aria-label="Características">
+        <article>
+          <i data-lucide="infinity"></i>
+          <div>
+            <h2>Sin vencimiento</h2>
+            <p>El QR estático no caduca.</p>
+          </div>
+        </article>
+        <article>
+          <i data-lucide="shield-check"></i>
+          <div>
+            <h2>100 % local</h2>
+            <p>Tu enlace queda en tu dispositivo.</p>
+          </div>
+        </article>
+        <article>
+          <i data-lucide="scan-line"></i>
+          <div>
+            <h2>Lectura verificada</h2>
+            <p>Validamos el QR antes de exportarlo.</p>
+          </div>
+        </article>
+      </section>
+    </main>
+    <dialog aria-labelledby="guide">
+      <button id="close" aria-label="Cerrar"><i data-lucide="x"></i></button>
+      <h2 id="guide">Cómo funciona</h2>
+      <h3>1. Pegá el enlace</h3>
+      <p>
+        En Google Drive, elegí Compartir y copiá el vínculo. Si el contenido es público, seleccioná
+        «Cualquier persona con el enlace» con rol de lector. Para contenido privado, limitá el
+        acceso a las personas autorizadas.
+      </p>
+      <h3>2. Revisá el QR</h3>
+      <p>
+        El navegador decodifica el QR y compara el resultado con tu enlace. Esta prueba no abre el
+        destino ni comprueba sus permisos. Cualquiera que vea el QR puede leer la URL.
+      </p>
+      <h3>3. Descargá y probá</h3>
+      <p>
+        Usá SVG para imprenta o PNG para documentos e imágenes. Conservá el margen blanco y probá
+        una copia impresa con el celular desde una cuenta con los permisos previstos.
+      </p>
+      <h3>¿Cuánto dura?</h3>
+      <p>
+        El enlace queda fijo en el QR. Mantené activo el destino. Para actualizar un PDF de Drive
+        conservando el vínculo, usá «Administrar versiones» y «Subir nueva versión».
+      </p>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+  </body>
+</html>
